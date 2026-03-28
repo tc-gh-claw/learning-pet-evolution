@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>學習寵物進化</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #0f0e2e;
+  --bg-secondary: #1a1848;
+  --bg-card: #232057;
+  --bg-card-hover: #2d2a6e;
+  --text-primary: #e8e6ff;
+  --text-secondary: #a9a6d4;
+  --text-muted: #6b68a0;
+  --accent-gold: #ffd666;
+  --accent-orange: #ff9f43;
+  --accent-pink: #ff6b9d;
+  --accent-cyan: #00d2d3;
+  --accent-green: #55efc4;
+  --accent-purple: #a29bfe;
+  --accent-red: #ff6b6b;
+  --accent-blue: #74b9ff;
+  --chinese-color: #ff6b6b;
+  --english-color: #74b9ff;
+  --math-color: #ffd666;
+  --gs-color: #55efc4;
+  --shadow-glow: 0 0 30px rgba(162, 155, 254, 0.2);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --nav-height: 70px;
+}
+html.dark {
+  --bg-primary: #0f0e2e;
+  --bg-secondary: #1a1848;
+  --bg-card: #232057;
+}
+html:not(.dark) {
+  --bg-primary: #f0eeff;
+  --bg-secondary: #e4e0ff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f5f3ff;
+  --text-primary: #1a1848;
+  --text-secondary: #4a4578;
+  --text-muted: #8884b0;
+  --shadow-glow: 0 4px 20px rgba(100, 90, 180, 0.12);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.bg-stars {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; overflow: hidden;
+}
+.star {
+  position: absolute; border-radius: 50%; background: white;
+  animation: twinkle var(--dur) ease-in-out infinite alternate;
+}
+@keyframes twinkle { 0%{opacity:0.1;transform:scale(0.8)} 100%{opacity:0.7;transform:scale(1.2)} }
+
+.app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: calc(var(--nav-height) + 20px); }
+
+.nav-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; height: var(--nav-height);
+  background: var(--bg-secondary); border-top: 1px solid rgba(162,155,254,0.15);
+  display: flex; align-items: center; justify-content: space-around;
+  z-index: 100; backdrop-filter: blur(20px);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  background: none; border: none; color: var(--text-muted); font-size: 11px;
+  font-family: 'Noto Sans TC'; cursor: pointer; padding: 8px 12px;
+  transition: all 0.3s; position: relative;
+}
+.nav-btn i { font-size: 20px; transition: all 0.3s; }
+.nav-btn.active { color: var(--accent-gold); }
+.nav-btn.active i { transform: scale(1.15); text-shadow: 0 0 15px var(--accent-gold); }
+
+.page { display: none; padding: 20px 16px; animation: fadeUp 0.4s ease; }
+.page.active { display: block; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+@keyframes glow-pulse { 0%,100%{box-shadow:0 0 20px rgba(255,214,102,0.3)} 50%{box-shadow:0 0 40px rgba(255,214,102,0.6)} }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 40%{transform:translateY(-20px)} 60%{transform:translateY(-10px)} }
+@keyframes slideIn { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+@keyframes popIn { 0%{opacity:0;transform:scale(0.5)} 80%{transform:scale(1.1)} 100%{opacity:1;transform:scale(1)} }
+@keyframes sparkle { 0%,100%{opacity:0;transform:scale(0) rotate(0deg)} 50%{opacity:1;transform:scale(1) rotate(180deg)} }
+
+.page-header { text-align: center; margin-bottom: 20px; padding-top: 10px; }
+.page-header h1 {
+  font-family: 'Fredoka'; font-size: 28px; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-orange));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.page-header p { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
+
+.pet-stage {
+  position: relative; text-align: center; margin: 20px 0;
+  padding: 40px 20px; border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(162,155,254,0.08), rgba(255,214,102,0.05));
+  border: 1px solid rgba(162,155,254,0.1);
+}
+.pet-emoji {
+  font-size: 80px; display: block; animation: float 3s ease-in-out infinite;
+  filter: drop-shadow(0 10px 25px rgba(162,155,254,0.3)); line-height: 1.2;
+}
+.pet-aura {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -55%);
+  width: 140px; height: 140px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(162,155,254,0.2), transparent 70%);
+  animation: pulse 3s ease-in-out infinite; pointer-events: none;
+}
+.pet-name { font-family: 'Fredoka'; font-size: 22px; font-weight: 600; margin-top: 10px; color: var(--accent-gold); }
+.pet-level { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+.stat-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.stat-icon { width: 28px; text-align: center; font-size: 18px; }
+.stat-bar-bg { flex: 1; height: 14px; background: rgba(162,155,254,0.1); border-radius: 7px; overflow: hidden; }
+.stat-bar-fill { height: 100%; border-radius: 7px; transition: width 0.6s ease; position: relative; }
+.stat-bar-fill::after { content:''; position:absolute; top:0; left:0; right:0; height:50%; background:linear-gradient(to bottom,rgba(255,255,255,0.25),transparent); border-radius:7px 7px 0 0; }
+.stat-bar-fill.chinese { background: linear-gradient(90deg, var(--chinese-color), #ff8e8e); }
+.stat-bar-fill.english { background: linear-gradient(90deg, var(--english-color), #a3d5ff); }
+.stat-bar-fill.math { background: linear-gradient(90deg, var(--math-color), #ffe599); }
+.stat-bar-fill.gs { background: linear-gradient(90deg, var(--gs-color), #81f5d8); }
+.stat-label { font-size: 12px; color: var(--text-secondary); min-width: 30px; text-align: right; }
+
+.card {
+  background: var(--bg-card); border-radius: var(--radius-md);
+  padding: 16px; margin-bottom: 12px;
+  border: 1px solid rgba(162,155,254,0.08);
+  box-shadow: var(--shadow-glow); transition: all 0.3s;
+}
+.card:hover { background: var(--bg-card-hover); }
+
+.subject-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.subject-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: 24px 16px; border-radius: var(--radius-md);
+  border: 2px solid transparent; cursor: pointer;
+  font-family: 'Noto Sans TC'; font-size: 16px; font-weight: 600;
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+.subject-btn .emoji { font-size: 36px; }
+.subject-btn .count { font-size: 11px; font-weight: 400; opacity: 0.7; margin-top: 2px; }
+.subject-btn.chinese { background: rgba(255,107,107,0.12); border-color: rgba(255,107,107,0.25); color: var(--chinese-color); }
+.subject-btn.chinese:hover { background: rgba(255,107,107,0.2); transform: translateY(-3px); }
+.subject-btn.english { background: rgba(116,185,255,0.12); border-color: rgba(116,185,255,0.25); color: var(--english-color); }
+.subject-btn.english:hover { background: rgba(116,185,255,0.2); transform: translateY(-3px); }
+.subject-btn.math { background: rgba(255,214,102,0.12); border-color: rgba(255,214,102,0.25); color: var(--math-color); }
+.subject-btn.math:hover { background: rgba(255,214,102,0.2); transform: translateY(-3px); }
+.subject-btn.gs { background: rgba(85,239,196,0.12); border-color: rgba(85,239,196,0.25); color: var(--gs-color); }
+.subject-btn.gs:hover { background: rgba(85,239,196,0.2); transform: translateY(-3px); }
+
+.quiz-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px; padding: 12px 16px;
+  background: var(--bg-card); border-radius: var(--radius-md);
+}
+.quiz-subject-tag { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.quiz-progress { font-size: 13px; color: var(--text-secondary); }
+.quiz-streak { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--accent-orange); }
+.question-card {
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  padding: 24px; margin-bottom: 16px; border: 1px solid rgba(162,155,254,0.1);
+}
+.question-num { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+.question-text { font-size: 18px; font-weight: 600; line-height: 1.6; margin-bottom: 20px; min-height: 60px; }
+.options-grid { display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-radius: var(--radius-sm);
+  background: rgba(162,155,254,0.06); border: 2px solid rgba(162,155,254,0.12);
+  cursor: pointer; font-size: 16px; font-family: 'Noto Sans TC';
+  color: var(--text-primary); transition: all 0.3s; text-align: left; width: 100%;
+}
+.option-btn:hover { background: rgba(162,155,254,0.12); border-color: rgba(162,155,254,0.25); }
+.option-btn .opt-letter {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(162,155,254,0.15); display: flex;
+  align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.option-btn.correct { background: rgba(85,239,196,0.15); border-color: var(--accent-green); animation: popIn 0.3s ease; }
+.option-btn.correct .opt-letter { background: var(--accent-green); color: #0f0e2e; }
+.option-btn.wrong { background: rgba(255,107,107,0.15); border-color: var(--accent-red); animation: shake 0.4s ease; }
+.option-btn.wrong .opt-letter { background: var(--accent-red); color: white; }
+.option-btn.disabled { pointer-events: none; opacity: 0.5; }
+
+.result-popup {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(15,14,46,0.85); z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 0.3s ease; backdrop-filter: blur(5px);
+}
+.result-card {
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  padding: 32px 24px; text-align: center; width: 90%; max-width: 360px;
+  animation: popIn 0.4s ease; border: 1px solid rgba(162,155,254,0.15);
+}
+.result-emoji { font-size: 60px; margin-bottom: 12px; }
+.result-title { font-family: 'Fredoka'; font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.result-text { color: var(--text-secondary); font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 24px; border-radius: var(--radius-sm); border: none;
+  font-family: 'Fredoka'; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s;
+}
+.btn-primary { background: linear-gradient(135deg, var(--accent-gold), var(--accent-orange)); color: #1a1848; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,214,102,0.3); }
+.btn-secondary { background: rgba(162,155,254,0.15); color: var(--accent-purple); border: 1px solid rgba(162,155,254,0.2); }
+.btn-secondary:hover { background: rgba(162,155,254,0.25); }
+.btn-full { width: 100%; }
+
+.feed-inventory { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.feed-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 16px 8px; border-radius: var(--radius-md);
+  background: var(--bg-card); border: 1px solid rgba(162,155,254,0.08); transition: all 0.3s;
+}
+.feed-item .feed-emoji { font-size: 30px; }
+.feed-item .feed-count { font-family: 'Fredoka'; font-size: 18px; font-weight: 700; }
+.feed-item .feed-name { font-size: 10px; color: var(--text-muted); }
+.feed-btn {
+  padding: 6px 14px; border-radius: 20px; border: none;
+  font-family: 'Noto Sans TC'; font-size: 12px; font-weight: 600;
+  cursor: pointer; margin-top: 6px; transition: all 0.3s;
+}
+.feed-btn.chinese-feed { background: rgba(255,107,107,0.2); color: var(--chinese-color); }
+.feed-btn.english-feed { background: rgba(116,185,255,0.2); color: var(--english-color); }
+.feed-btn.math-feed { background: rgba(255,214,102,0.2); color: var(--math-color); }
+.feed-btn.gs-feed { background: rgba(85,239,196,0.2); color: var(--gs-color); }
+.feed-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.feed-btn:not(:disabled):hover { transform: scale(1.05); }
+
+.evo-progress { margin: 16px 0; padding: 16px; background: var(--bg-card); border-radius: var(--radius-md); }
+.evo-stages {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 12px; position: relative;
+}
+.evo-stages::before {
+  content:''; position:absolute; top:50%; left:10%; right:10%;
+  height:3px; background:rgba(162,155,254,0.1); transform:translateY(-50%);
+}
+.evo-stage {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; position: relative; z-index: 1;
+  background: var(--bg-secondary); border: 2px solid rgba(162,155,254,0.15); transition: all 0.3s;
+}
+.evo-stage.reached { border-color: var(--accent-gold); background: rgba(255,214,102,0.15); box-shadow: 0 0 12px rgba(255,214,102,0.3); }
+.evo-stage.current { border-color: var(--accent-gold); animation: glow-pulse 2s ease-in-out infinite; }
+.evo-bar-bg { height: 8px; background: rgba(162,155,254,0.1); border-radius: 4px; overflow: hidden; margin-top: 16px; }
+.evo-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent-gold), var(--accent-orange)); transition: width 0.6s ease; }
+.evo-text { text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+
+.dex-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 16px; }
+.dex-card {
+  padding: 16px; border-radius: var(--radius-md);
+  background: var(--bg-card); border: 1px solid rgba(162,155,254,0.08);
+  text-align: center; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden;
+}
+.dex-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-glow); }
+.dex-card.discovered { border-color: rgba(255,214,102,0.25); }
+.dex-card .dex-emoji { font-size: 40px; display: block; margin-bottom: 6px; line-height: 1.2; }
+.dex-card.undiscovered .dex-emoji { filter: brightness(0) opacity(0.2); }
+html:not(.dark) .dex-card.undiscovered .dex-emoji { filter: brightness(0) opacity(0.15); }
+.dex-card .dex-name { font-family: 'Fredoka'; font-size: 13px; font-weight: 600; }
+.dex-card.undiscovered .dex-name { color: var(--text-muted); }
+.dex-card .dex-num { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.dex-card .dex-type { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 9px; margin-top: 6px; font-weight: 600; }
+.dex-card .type-pure { background: rgba(255,107,107,0.15); color: var(--accent-pink); }
+.dex-card .type-dual { background: rgba(116,185,255,0.15); color: var(--accent-blue); }
+.dex-card .type-tri { background: rgba(162,155,254,0.15); color: var(--accent-purple); }
+.dex-card .type-legend { background: rgba(255,214,102,0.15); color: var(--accent-gold); }
+
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(15,14,46,0.88); z-index: 300;
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 0.2s; backdrop-filter: blur(8px);
+}
+.modal-card {
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  padding: 28px 20px; width: 90%; max-width: 380px;
+  animation: popIn 0.35s ease; border: 1px solid rgba(162,155,254,0.15);
+  max-height: 85vh; overflow-y: auto;
+}
+.modal-pet-emoji { font-size: 72px; text-align: center; display: block; margin-bottom: 12px; }
+.modal-pet-name { font-family: 'Fredoka'; font-size: 24px; font-weight: 700; text-align: center; color: var(--accent-gold); }
+.modal-pet-type { text-align: center; font-size: 13px; color: var(--text-secondary); margin: 4px 0 12px; }
+.modal-desc { font-size: 14px; line-height: 1.7; color: var(--text-secondary); text-align: center; margin-bottom: 16px; padding: 0 8px; }
+.modal-req { background: rgba(162,155,254,0.06); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 16px; }
+.modal-req h4 { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; text-align: center; }
+.modal-close {
+  display: block; width: 100%; padding: 10px; border: none;
+  background: rgba(162,155,254,0.1); color: var(--text-secondary);
+  border-radius: var(--radius-sm); cursor: pointer; font-size: 14px;
+  font-family: 'Noto Sans TC'; transition: all 0.3s;
+}
+.modal-close:hover { background: rgba(162,155,254,0.2); }
+
+.evo-animation {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(ellipse at center, #1a1848 0%, #0f0e2e 100%);
+  z-index: 500; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; animation: fadeIn 0.5s;
+}
+.evo-animation .evo-pet { font-size: 100px; animation: bounce 1s ease infinite; filter: drop-shadow(0 0 40px rgba(255,214,102,0.5)); }
+.evo-animation .evo-label { font-family:'Fredoka'; font-size:28px; font-weight:700; color:var(--accent-gold); margin-top:20px; text-shadow:0 0 20px rgba(255,214,102,0.5); }
+.evo-animation .evo-sublabel { font-size: 14px; color: var(--text-secondary); margin-top: 8px; }
+.evo-particles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.evo-particle { position: absolute; font-size: 20px; animation: sparkle 1.5s ease-in-out infinite; }
+
+.score-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+  background: rgba(255,214,102,0.12); color: var(--accent-gold);
+}
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: none; color: var(--text-secondary);
+  font-size: 14px; cursor: pointer; padding: 8px 0;
+  font-family: 'Noto Sans TC'; transition: color 0.3s;
+}
+.back-btn:hover { color: var(--text-primary); }
+
+.dex-counter {
+  text-align: center; padding: 12px; margin-bottom: 12px;
+  background: linear-gradient(135deg, rgba(255,214,102,0.08), rgba(255,159,67,0.05));
+  border-radius: var(--radius-md); border: 1px solid rgba(255,214,102,0.12);
+}
+.dex-counter .count-big { font-family:'Fredoka'; font-size:36px; font-weight:700; color:var(--accent-gold); }
+.dex-counter .count-label { font-size: 12px; color: var(--text-secondary); }
+
+.toast {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+  background: var(--bg-card); border: 1px solid rgba(162,155,254,0.2);
+  padding: 12px 20px; border-radius: var(--radius-md);
+  z-index: 400; animation: popIn 0.3s ease;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  font-size: 14px; text-align: center; max-width: 90%;
+}
+.toast.success { border-color: rgba(85,239,196,0.3); }
+
+.feed-animation {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(15,14,46,0.7); z-index: 250;
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 0.3s; pointer-events: none;
+}
+.feed-anim-emoji { font-size: 80px; animation: bounce 0.6s ease; }
+
+.hint-box {
+  background: rgba(162,155,254,0.06); border-left: 3px solid var(--accent-purple);
+  padding: 12px 16px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin: 12px 0;
+}
+.reset-area { margin-top: 24px; text-align: center; padding: 16px; }
+.reset-btn {
+  background: rgba(255,107,107,0.1); color: var(--accent-red);
+  border: 1px solid rgba(255,107,107,0.2); padding: 8px 20px;
+  border-radius: var(--radius-sm); cursor: pointer;
+  font-family: 'Noto Sans TC'; font-size: 13px; transition: all 0.3s;
+}
+.reset-btn:hover { background: rgba(255,107,107,0.2); }
+
+.dex-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; justify-content: center; }
+.dex-tab {
+  padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(162,155,254,0.15);
+  background: none; color: var(--text-muted); font-size: 12px;
+  cursor: pointer; font-family: 'Noto Sans TC'; transition: all 0.3s;
+}
+.dex-tab.active { background: rgba(255,214,102,0.12); color: var(--accent-gold); border-color: rgba(255,214,102,0.3); }
+
+.confirm-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(15,14,46,0.85); z-index: 600;
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 0.2s; backdrop-filter: blur(5px);
+}
+.confirm-card {
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  padding: 24px; text-align: center; width: 85%; max-width: 320px;
+  animation: popIn 0.3s ease; border: 1px solid rgba(162,155,254,0.15);
+}
+.confirm-card p { margin-bottom: 20px; color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
+.confirm-actions { display: flex; gap: 10px; justify-content: center; }
+
+.evo-count-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;
+  background: rgba(162,155,254,0.1); color: var(--accent-purple); margin-top: 8px;
+}
+
+@media (max-width: 360px) {
+  .pet-emoji { font-size: 60px; }
+  .subject-btn { padding: 18px 12px; }
+  .subject-btn .emoji { font-size: 28px; }
+  .question-text { font-size: 16px; }
+  .feed-inventory { gap: 6px; }
+  .dex-grid { gap: 8px; }
+}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(162,155,254,0.2); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="bg-stars" id="bgStars"></div>
+<div class="app" id="app">
+
+  <!-- HOME PAGE -->
+  <div class="page active" id="pageHome">
+    <div class="page-header">
+      <h1>🐾 學習寵物進化</h1>
+      <p>答題獲得飼料，培養你的寵物！</p>
+    </div>
+    <div class="pet-stage" id="petStage">
+      <div class="pet-aura" id="petAura"></div>
+      <span class="pet-emoji" id="petEmoji">🥚</span>
+      <div class="pet-name" id="petName">神秘蛋</div>
+      <div class="pet-level" id="petLevel">階段：蛋</div>
+      <div class="evo-count-badge" id="evoCycleBadge">🔄 進化次數：0</div>
+    </div>
+    <div class="evo-progress">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:13px;font-weight:600;">進化進度</span>
+        <span id="evoPercent" style="font-size:12px;color:var(--accent-gold)">0%</span>
+      </div>
+      <div class="evo-bar-bg" style="margin-top:10px"><div class="evo-bar-fill" id="evoBar" style="width:0%"></div></div>
+      <div class="evo-text" id="evoText">餵食 3 次即可進化！</div>
+      <div class="evo-stages" style="margin-top:16px">
+        <div class="evo-stage reached" id="evoS0">🥚</div>
+        <div class="evo-stage" id="evoS1">🐣</div>
+        <div class="evo-stage" id="evoS2">🐥</div>
+        <div class="evo-stage" id="evoS3">🦊</div>
+        <div class="evo-stage" id="evoS4">⭐</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:12px">📊 本輪飼料統計</div>
+      <div class="stat-row"><div class="stat-icon">📕</div><div class="stat-bar-bg"><div class="stat-bar-fill chinese" id="statChinese" style="width:0%"></div></div><div class="stat-label" id="statChineseNum">0</div></div>
+      <div class="stat-row"><div class="stat-icon">📘</div><div class="stat-bar-bg"><div class="stat-bar-fill english" id="statEnglish" style="width:0%"></div></div><div class="stat-label" id="statEnglishNum">0</div></div>
+      <div class="stat-row"><div class="stat-icon">📙</div><div class="stat-bar-bg"><div class="stat-bar-fill math" id="statMath" style="width:0%"></div></div><div class="stat-label" id="statMathNum">0</div></div>
+      <div class="stat-row"><div class="stat-icon">📗</div><div class="stat-bar-bg"><div class="stat-bar-fill gs" id="statGS" style="width:0%"></div></div><div class="stat-label" id="statGSNum">0</div></div>
+    </div>
+    <div class="hint-box">
+      💡 答對題目可獲得飼料，不同飼料組合會進化成不同寵物。共有 <strong>20 種</strong>最終型態！進化完成後寵物會被記錄在圖鑑，然後回到蛋重新培養，收集全部吧！
+    </div>
+  </div>
+
+  <!-- QUIZ PAGE -->
+  <div class="page" id="pageQuiz">
+    <div id="quizSelect">
+      <div class="page-header"><h1>📝 答題挑戰</h1><p>選擇科目開始答題吧！每科 50 題！</p></div>
+      <div class="subject-grid">
+        <button class="subject-btn chinese" onclick="startQuiz('chinese')"><span class="emoji">📕</span><span>中文科</span><span class="count" id="chineseCorrect">答對: 0</span></button>
+        <button class="subject-btn english" onclick="startQuiz('english')"><span class="emoji">📘</span><span>英文科</span><span class="count" id="englishCorrect">答對: 0</span></button>
+        <button class="subject-btn math" onclick="startQuiz('math')"><span class="emoji">📙</span><span>數學科</span><span class="count" id="mathCorrect">答對: 0</span></button>
+        <button class="subject-btn gs" onclick="startQuiz('gs')"><span class="emoji">📗</span><span>常識科</span><span class="count" id="gsCorrect">答對: 0</span></button>
+      </div>
+      <div class="card"><div style="text-align:center"><div class="score-badge"><i class="fas fa-star"></i> 總答對：<span id="totalCorrectBadge">0</span></div></div></div>
+    </div>
+    <div id="quizArea" style="display:none"></div>
+  </div>
+
+  <!-- FEED PAGE -->
+  <div class="page" id="pageFeed">
+    <div class="page-header"><h1>🍎 餵食寵物</h1><p>使用飼料來餵養你的寵物</p></div>
+    <div style="text-align:center;margin-bottom:16px">
+      <span class="pet-emoji" id="feedPetEmoji" style="font-size:60px;animation:float 3s ease-in-out infinite">🥚</span>
+      <div id="feedPetName" style="font-family:'Fredoka';font-size:18px;color:var(--accent-gold);margin-top:8px">神秘蛋</div>
+    </div>
+    <div class="feed-inventory" id="feedInventory">
+      <div class="feed-item"><span class="feed-emoji">🍎</span><span class="feed-count" id="feedChinese">0</span><span class="feed-name">文學果</span><button class="feed-btn chinese-feed" onclick="feedPet('chinese')" id="feedBtnChinese" disabled>餵食</button></div>
+      <div class="feed-item"><span class="feed-emoji">🫐</span><span class="feed-count" id="feedEnglish">0</span><span class="feed-name">語言莓</span><button class="feed-btn english-feed" onclick="feedPet('english')" id="feedBtnEnglish" disabled>餵食</button></div>
+      <div class="feed-item"><span class="feed-emoji">🍊</span><span class="feed-count" id="feedMath">0</span><span class="feed-name">數理橙</span><button class="feed-btn math-feed" onclick="feedPet('math')" id="feedBtnMath" disabled>餵食</button></div>
+      <div class="feed-item"><span class="feed-emoji">🥝</span><span class="feed-count" id="feedGS">0</span><span class="feed-name">知識果</span><button class="feed-btn gs-feed" onclick="feedPet('gs')" id="feedBtnGS" disabled>餵食</button></div>
+    </div>
+    <div class="hint-box">🍽️ 每答對 <strong>3 題</strong>可獲得 1 個飼料。進化完成後寵物會記錄在圖鑑，並回到蛋狀態重新培養！</div>
+    <div class="card" style="margin-top:12px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px">📈 本輪已餵食</div>
+      <div style="display:flex;justify-content:space-around;text-align:center">
+        <div><div style="font-size:20px">🍎</div><div id="fedChinese" style="font-family:'Fredoka';font-size:16px">0</div></div>
+        <div><div style="font-size:20px">🫐</div><div id="fedEnglish" style="font-family:'Fredoka';font-size:16px">0</div></div>
+        <div><div style="font-size:20px">🍊</div><div id="fedMath" style="font-family:'Fredoka';font-size:16px">0</div></div>
+        <div><div style="font-size:20px">🥝</div><div id="fedGS" style="font-family:'Fredoka';font-size:16px">0</div></div>
+      </div>
+    </div>
+    <div id="evoHintArea" class="card" style="margin-top:12px;display:none">
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px">🔮 進化預測</div>
+      <div id="evoHintText" style="font-size:13px;color:var(--text-secondary);line-height:1.6"></div>
+    </div>
+    <div class="reset-area"><button class="reset-btn" onclick="showResetConfirm()"><i class="fas fa-redo"></i> 重新開始（清除本輪）</button></div>
+  </div>
+
+  <!-- POKEDEX PAGE -->
+  <div class="page" id="pageDex">
+    <div class="page-header"><h1>📖 寵物圖鑑</h1><p>收集所有 20 種進化型態！</p></div>
+    <div class="dex-counter">
+      <div class="count-big" id="dexCount">0<span style="font-size:18px;color:var(--text-muted)"> / 20</span></div>
+      <div class="count-label">已發現寵物</div>
+    </div>
+    <div class="dex-tabs">
+      <button class="dex-tab active" onclick="filterDex('all')">全部</button>
+      <button class="dex-tab" onclick="filterDex('pure')">純種</button>
+      <button class="dex-tab" onclick="filterDex('dual')">雙屬</button>
+      <button class="dex-tab" onclick="filterDex('tri')">三屬</button>
+      <button class="dex-tab" onclick="filterDex('legend')">傳說</button>
+    </div>
+    <div class="dex-grid" id="dexGrid"></div>
+  </div>
+</div>
+
+<nav class="nav-bar">
+  <button class="nav-btn active" onclick="switchPage('Home')" id="navHome"><i class="fas fa-home"></i><span>首頁</span></button>
+  <button class="nav-btn" onclick="switchPage('Quiz')" id="navQuiz"><i class="fas fa-pencil-alt"></i><span>答題</span></button>
+  <button class="nav-btn" onclick="switchPage('Feed')" id="navFeed"><i class="fas fa-apple-whole"></i><span>餵食</span></button>
+  <button class="nav-btn" onclick="switchPage('Dex')" id="navDex"><i class="fas fa-book"></i><span>圖鑑</span></button>
+</nav>
+
+<script>
+/* ===== DARK MODE ===== */
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => { e.matches ? document.documentElement.classList.add('dark') : document.documentElement.classList.remove('dark'); });
+
+/* ===== STARS ===== */
+(function(){const c=document.getElementById('bgStars');for(let i=0;i<60;i++){const s=document.createElement('div');s.className='star';s.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;width:'+(1+Math.random()*2)+'px;height:'+(1+Math.random()*2)+'px;--dur:'+(2+Math.random()*3)+'s;animation-delay:'+Math.random()*3+'s';c.appendChild(s);}})();
+
+/* ===== GAME STATE ===== */
+const state = {
+  correctCounts: { chinese:0, english:0, math:0, gs:0 },
+  feedInventory: { chinese:0, english:0, math:0, gs:0 },
+  fedCounts: { chinese:0, english:0, math:0, gs:0 },
+  totalFed: 0,
+  evoStage: 0,
+  currentPetId: null,
+  discoveredPets: new Set(),
+  quizState: null,
+  pendingFeedReward: { chinese:0, english:0, math:0, gs:0 },
+  evoCycles: 0
+};
+
+/* HALVED thresholds: 0, 3, 8, 15, 25 */
+const EVO_THRESHOLDS = [0, 3, 8, 15, 25];
+const STAGE_NAMES = ['蛋','幼體','成長體','進化體','最終型態'];
+const STAGE_EMOJIS = ['🥚','🐣','🐥','🦊','⭐'];
+const FEED_PER_CORRECT = 3;
+
+/* ===== 20 PETS ===== */
+const PETS = [
+  {id:1,name:'書龍',emoji:'🐉',group:'pure',groupLabel:'純種',desc:'以中文之力修煉而成的神龍，渾身散發著墨香。牠能誦讀千年古籍，筆下生花。',hint:'中文飼料佔 55% 以上',check:function(r){return r.chinese>=0.55}},
+  {id:2,name:'言鷹',emoji:'🦅',group:'pure',groupLabel:'純種',desc:'翱翔天際的英語之鷹，精通多國語言。牠的鳴叫能用二十六個字母譜成詩歌。',hint:'英文飼料佔 55% 以上',check:function(r){return r.english>=0.55}},
+  {id:3,name:'算狐',emoji:'🦊',group:'pure',groupLabel:'純種',desc:'數學天才小狐狸，能在一秒內算出任何算式。尾巴上閃爍著數字符號。',hint:'數學飼料佔 55% 以上',check:function(r){return r.math>=0.55}},
+  {id:4,name:'識鹿',emoji:'🦌',group:'pure',groupLabel:'純種',desc:'博學多聞的知識之鹿，鹿角上結滿了世界各地的花朵。牠了解一切自然奧秘。',hint:'常識飼料佔 55% 以上',check:function(r){return r.gs>=0.55}},
+  {id:5,name:'詩鳳',emoji:'🐦‍🔥',group:'dual',groupLabel:'雙屬',desc:'融合中英之美的華麗鳳凰，能同時吟詩作對和寫英文詩歌，羽毛閃耀文學之光。',hint:'中文+英文各 30% 以上',check:function(r){return r.chinese>=0.30&&r.english>=0.30}},
+  {id:6,name:'墨獅',emoji:'🦁',group:'dual',groupLabel:'雙屬',desc:'用毛筆計算天地的威風之獅，結合文字與數理的力量，一吼能震碎複雜方程式。',hint:'中文+數學各 30% 以上',check:function(r){return r.chinese>=0.30&&r.math>=0.30}},
+  {id:7,name:'古龜',emoji:'🐢',group:'dual',groupLabel:'雙屬',desc:'活了千年的智慧之龜，龜殼上刻著古文和自然法則。牠見證了歷史的變遷。',hint:'中文+常識各 30% 以上',check:function(r){return r.chinese>=0.30&&r.gs>=0.30}},
+  {id:8,name:'智狼',emoji:'🐺',group:'dual',groupLabel:'雙屬',desc:'精通英語和數學的銀狼，能用英文解釋最深奧的數學定理。月光下眼睛閃爍智慧。',hint:'英文+數學各 30% 以上',check:function(r){return r.english>=0.30&&r.math>=0.30}},
+  {id:9,name:'探貓',emoji:'🐱',group:'dual',groupLabel:'雙屬',desc:'環遊世界的探險家貓咪，會說流利英語並熟知各地風土人情。好奇心永不熄滅。',hint:'英文+常識各 30% 以上',check:function(r){return r.english>=0.30&&r.gs>=0.30}},
+  {id:10,name:'創兔',emoji:'🐰',group:'dual',groupLabel:'雙屬',desc:'會發明東西的科學小兔，用數學計算和科學知識創造出各種神奇道具。',hint:'數學+常識各 30% 以上',check:function(r){return r.math>=0.30&&r.gs>=0.30}},
+  {id:11,name:'學虎',emoji:'🐯',group:'tri',groupLabel:'三屬',desc:'文武雙全的百科全書虎，精通文學、語言和數理。虎紋上浮現著公式和詩句。',hint:'中文+英文+數學各 22% 以上',check:function(r){return r.chinese>=0.22&&r.english>=0.22&&r.math>=0.22}},
+  {id:12,name:'達蛇',emoji:'🐍',group:'tri',groupLabel:'三屬',desc:'通曉古今中外的智慧之蛇，能用中英雙語講述世界各地的故事和知識。',hint:'中文+英文+常識各 22% 以上',check:function(r){return r.chinese>=0.22&&r.english>=0.22&&r.gs>=0.22}},
+  {id:13,name:'星馬',emoji:'🐴',group:'tri',groupLabel:'三屬',desc:'奔馳在知識草原上的駿馬，融合文學修養、數理能力和自然智慧，蹄下生輝。',hint:'中文+數學+常識各 22% 以上',check:function(r){return r.chinese>=0.22&&r.math>=0.22&&r.gs>=0.22}},
+  {id:14,name:'界熊',emoji:'🐻',group:'tri',groupLabel:'三屬',desc:'國際視野的博學之熊，用英語和數學探索自然界的奧秘，友善而強大。',hint:'英文+數學+常識各 22% 以上',check:function(r){return r.english>=0.22&&r.math>=0.22&&r.gs>=0.22}},
+  {id:15,name:'麒麟',emoji:'🦄',group:'legend',groupLabel:'傳說',desc:'四科全能的傳說神獸！完美平衡中英數常四大飼料，散發出七彩祥瑞之光。',hint:'四種飼料各佔 18% 以上',check:function(r){return r.chinese>=0.18&&r.english>=0.18&&r.math>=0.18&&r.gs>=0.18}},
+  {id:16,name:'鳳凰',emoji:'🔥',group:'legend',groupLabel:'傳說',desc:'浴火重生的文學之鳥，對中文有極深的造詣。每次振翅都會灑落金色詩句。',hint:'中文 70%+ 且總餵食 30+',check:function(r,s){return r.chinese>=0.70&&s.totalFed>=30}},
+  {id:17,name:'獅鷲',emoji:'🦁',group:'legend',groupLabel:'傳說',desc:'獅身鷹翼的英語守護者，精通一切語言的奧秘。牠守護著語言之塔的寶藏。',hint:'英文 70%+ 且總餵食 30+',check:function(r,s){return r.english>=0.70&&s.totalFed>=30}},
+  {id:18,name:'雷獸',emoji:'⚡',group:'legend',groupLabel:'傳說',desc:'由純粹數學力量凝聚而成的雷電神獸，每一道閃電都是一個完美的等式。',hint:'數學 70%+ 且總餵食 30+',check:function(r,s){return r.math>=0.70&&s.totalFed>=30}},
+  {id:19,name:'靈龜',emoji:'🌊',group:'legend',groupLabel:'傳說',desc:'承載世界知識的上古靈龜，龜殼是一面活的百科全書，記錄了萬物的秘密。',hint:'常識 70%+ 且總餵食 30+',check:function(r,s){return r.gs>=0.70&&s.totalFed>=30}},
+  {id:20,name:'彩虹龍',emoji:'🌈',group:'legend',groupLabel:'傳說',desc:'傳說中最強大的學習神龍！完美掌握所有知識領域，翅膀展開時彩虹覆蓋天際。',hint:'四種各 22%+ 且總餵食 40+',check:function(r,s){return r.chinese>=0.22&&r.english>=0.22&&r.math>=0.22&&r.gs>=0.22&&s.totalFed>=40}}
+];
+
+/* ===== 50 QUESTIONS PER SUBJECT ===== */
+const QUESTIONS = {
+chinese: [
+  {q:'「畫蛇添足」的意思是什麼？',opts:['做了多餘的事','畫畫很好看','蛇會走路','添加東西'],ans:0},
+  {q:'以下哪個是「勤勞」的反義詞？',opts:['認真','懶惰','努力','積極'],ans:1},
+  {q:'「日」加一筆可以變成什麼字？',opts:['月','白','目','田'],ans:2},
+  {q:'「一日三秋」中的「三秋」是指？',opts:['三個秋天','三年','很長時間','三個月'],ans:2},
+  {q:'下列哪個量詞用法正確？',opts:['一條魚','一匹魚','一隻魚','一塊魚'],ans:0},
+  {q:'「守株待兔」告訴我們什麼道理？',opts:['不能坐等好運','兔子很聰明','樹很重要','要有耐心'],ans:0},
+  {q:'「氵」是什麼偏旁？',opts:['火字旁','水字旁','土字旁','木字旁'],ans:1},
+  {q:'以下哪個字的筆畫最多？',opts:['大','天','太','犬'],ans:1},
+  {q:'「春風得意」形容什麼？',opts:['春天的風','心情非常好','得到春天','意外之喜'],ans:1},
+  {q:'「明」字是由哪兩個字組成？',opts:['日和月','目和月','日和目','明和月'],ans:0},
+  {q:'以下哪句是比喻句？',opts:['妹妹笑了','天黑了','他跑得像風一樣快','花開了'],ans:2},
+  {q:'「亡羊補牢」的「牢」是什麼意思？',opts:['監牢','羊圈','牢固','牢記'],ans:1},
+  {q:'下列哪個詞語形容聲音？',opts:['紅彤彤','嘩啦啦','圓滾滾','慢吞吞'],ans:1},
+  {q:'「口」字裡面加一橫是什麼字？',opts:['日','中','田','目'],ans:1},
+  {q:'「井底之蛙」形容什麼樣的人？',opts:['見識少的人','會游泳的人','住在井裡','喜歡青蛙'],ans:0},
+  {q:'以下哪個是「高興」的近義詞？',opts:['難過','開心','生氣','害怕'],ans:1},
+  {q:'「人」字有幾個筆畫？',opts:['一畫','二畫','三畫','四畫'],ans:1},
+  {q:'「拔苗助長」的教訓是什麼？',opts:['做事不能急於求成','要幫助植物','苗要長高','拔草很重要'],ans:0},
+  {q:'「木」字旁的字通常與什麼有關？',opts:['水','火','樹木植物','金屬'],ans:2},
+  {q:'以下哪個是正確的標點使用？',opts:['你好。嗎','你好嗎？','你好嗎。','你？好嗎'],ans:1},
+  {q:'「狐假虎威」中的「假」是什麼意思？',opts:['不真實','借助','虛假','假裝'],ans:1},
+  {q:'以下哪個字是上下結構？',opts:['明','花','林','好'],ans:1},
+  {q:'「千里之行，始於足下」的意思是？',opts:['走一千里路','做事要從小處開始','腳很重要','千里很遠'],ans:1},
+  {q:'哪個是「安靜」的反義詞？',opts:['平靜','吵鬧','沉默','冷靜'],ans:1},
+  {q:'「心」字旁的字通常和什麼有關？',opts:['身體','心情感受','動作','天氣'],ans:1},
+  {q:'「塞翁失馬」的寓意是？',opts:['馬跑了','壞事可能變好事','翁很老','養馬很難'],ans:1},
+  {q:'以下哪組是反義詞？',opts:['大—太','上—下','人—入','天—夫'],ans:1},
+  {q:'「刻舟求劍」形容什麼？',opts:['用刀刻字','不知變通','劍很珍貴','坐船很危險'],ans:1},
+  {q:'「森」字由幾個「木」組成？',opts:['一個','兩個','三個','四個'],ans:2},
+  {q:'哪個量詞配「一___書」最合適？',opts:['隻','條','本','塊'],ans:2},
+  {q:'「雪中送炭」的意思是？',opts:['在雪地燒炭','在別人困難時幫助','送禮物','下雪了'],ans:1},
+  {q:'以下哪個詞語形容天氣？',opts:['高高興興','風和日麗','蹦蹦跳跳','認認真真'],ans:1},
+  {q:'「葉公好龍」的「好」讀什麼？',opts:['hǎo（好壞的好）','hào（愛好的好）','hāo','hǒu'],ans:1},
+  {q:'下列哪個字有「言」字旁？',opts:['話','活','法','河'],ans:0},
+  {q:'「朝三暮四」的意思是？',opts:['早上三點晚上四點','反覆無常','數數字','每天都很忙'],ans:1},
+  {q:'「她跑步跑得很快」中的主語是？',opts:['跑步','很快','她','跑得'],ans:2},
+  {q:'以下哪個是疑問句？',opts:['今天天氣真好。','你吃飯了嗎？','我喜歡唱歌。','他在寫作業。'],ans:1},
+  {q:'「掩耳盜鈴」形容什麼行為？',opts:['偷東西','自欺欺人','耳朵很好','鈴聲很大'],ans:1},
+  {q:'「火」字有幾畫？',opts:['三畫','四畫','五畫','六畫'],ans:1},
+  {q:'以下哪個詞語是AABB式？',opts:['一五一十','開開心心','三心二意','七上八下'],ans:1},
+  {q:'「破釜沉舟」表示什麼決心？',opts:['修船','不留退路','破壞東西','游泳'],ans:1},
+  {q:'「鳥」的部首是什麼？',opts:['鳥','灬','一','丿'],ans:0},
+  {q:'「學而不思則罔」出自哪本書？',opts:['三字經','論語','詩經','西遊記'],ans:1},
+  {q:'以下哪個是擬人句？',opts:['小鳥在唱歌','他很高','花很紅','天很藍'],ans:0},
+  {q:'「濫竽充數」中「竽」是什麼？',opts:['一種食物','一種樂器','一種動物','一種植物'],ans:1},
+  {q:'「又」字加一點是什麼字？',opts:['叉','及','又','文'],ans:0},
+  {q:'以下哪個詞語與「學習」有關？',opts:['手舞足蹈','懸梁刺股','花好月圓','風花雪月'],ans:1},
+  {q:'「對牛彈琴」的意思是？',opts:['牛會聽音樂','對不懂的人講道理','彈琴很好聽','牛很聰明'],ans:1},
+  {q:'哪個字的聲母是「zh」？',opts:['知','資','思','次'],ans:0},
+  {q:'「一箭雙鵰」的意思是？',opts:['射兩支箭','一個行動達到兩個目的','鵰很大','箭很快'],ans:1}
+],
+english: [
+  {q:'What is the past tense of "go"?',opts:['goed','went','gone','going'],ans:1},
+  {q:'Choose the correct sentence:',opts:['I is a student.','I am a student.','I are a student.','I be a student.'],ans:1},
+  {q:'What is the plural of "child"?',opts:['childs','childes','children','childrens'],ans:2},
+  {q:'Which word means "happy"?',opts:['sad','angry','joyful','tired'],ans:2},
+  {q:'Fill in: "She ___ to school every day."',opts:['go','goes','going','gone'],ans:1},
+  {q:'What is the opposite of "hot"?',opts:['warm','cool','cold','freezing'],ans:2},
+  {q:'Which is a fruit?',opts:['carrot','apple','potato','onion'],ans:1},
+  {q:'Choose the correct spelling:',opts:['freind','frend','friend','freend'],ans:2},
+  {q:'"There ___ many books on the table."',opts:['is','are','was','am'],ans:1},
+  {q:'What color do you get mixing red and blue?',opts:['green','orange','purple','yellow'],ans:2},
+  {q:'Which word rhymes with "cat"?',opts:['dog','hat','cup','run'],ans:1},
+  {q:'What is the opposite of "big"?',opts:['tall','small','wide','long'],ans:1},
+  {q:'"I ___ breakfast at 7 a.m. yesterday."',opts:['eat','eats','ate','eating'],ans:2},
+  {q:'How many months are in a year?',opts:['10','11','12','13'],ans:2},
+  {q:'Which one is NOT a day of the week?',opts:['Monday','Friday','Marchday','Sunday'],ans:2},
+  {q:'What is the comparative form of "good"?',opts:['gooder','more good','better','best'],ans:2},
+  {q:'"Can I have ___ water, please?"',opts:['a','an','some','many'],ans:2},
+  {q:'Which animal can fly?',opts:['dog','fish','eagle','cat'],ans:2},
+  {q:'What comes after "first, second, ___"?',opts:['three','thirdly','third','the three'],ans:2},
+  {q:'"She is ___ than her brother."',opts:['tall','taller','tallest','more tall'],ans:1},
+  {q:'What is the past tense of "eat"?',opts:['eated','eaten','ate','eating'],ans:2},
+  {q:'Which is NOT a color?',opts:['red','blue','table','green'],ans:2},
+  {q:'"He ___ his homework now."',opts:['do','does','is doing','did'],ans:2},
+  {q:'What does "beautiful" mean?',opts:['ugly','pretty','fast','slow'],ans:1},
+  {q:'Choose the correct article: "___ apple"',opts:['a','an','the','no article'],ans:1},
+  {q:'What is the plural of "mouse"?',opts:['mouses','mices','mice','mouse'],ans:2},
+  {q:'"We ___ to the park last Sunday."',opts:['go','goes','went','going'],ans:2},
+  {q:'Which word is a verb?',opts:['happy','run','beautiful','table'],ans:1},
+  {q:'What time is "noon"?',opts:['6:00 AM','12:00 PM','6:00 PM','12:00 AM'],ans:1},
+  {q:'"This book is ___. It belongs to me."',opts:['my','mine','I','me'],ans:1},
+  {q:'What is the opposite of "early"?',opts:['fast','slow','late','soon'],ans:2},
+  {q:'Which sentence is correct?',opts:['He don\'t like it.','He doesn\'t like it.','He not like it.','He no like it.'],ans:1},
+  {q:'"I have ___ brothers."',opts:['a','an','two','much'],ans:2},
+  {q:'What day comes after Wednesday?',opts:['Tuesday','Thursday','Friday','Monday'],ans:1},
+  {q:'Which word is an adjective?',opts:['quickly','happy','run','slowly'],ans:1},
+  {q:'"They ___ watching TV right now."',opts:['is','am','are','was'],ans:2},
+  {q:'What does "enormous" mean?',opts:['tiny','very big','fast','slow'],ans:1},
+  {q:'Choose: "I like ___ basketball."',opts:['play','playing','played','plays'],ans:1},
+  {q:'Which is a season?',opts:['Monday','January','Summer','Morning'],ans:2},
+  {q:'What is the superlative of "tall"?',opts:['taller','tallest','most tall','more tall'],ans:1},
+  {q:'"She ___ a teacher for ten years."',opts:['is','was','has been','have been'],ans:2},
+  {q:'Which word starts with a vowel sound?',opts:['house','umbrella','car','dog'],ans:1},
+  {q:'"I will ___ you tomorrow."',opts:['see','saw','seen','seeing'],ans:0},
+  {q:'What is the opposite of "begin"?',opts:['start','end','middle','open'],ans:1},
+  {q:'Which is correct?',opts:['more better','most good','the best','more best'],ans:2},
+  {q:'"Do you have ___ pets?"',opts:['some','any','a','much'],ans:1},
+  {q:'What does "delicious" describe?',opts:['sound','taste','color','size'],ans:1},
+  {q:'Choose: "___ is your birthday?"',opts:['What','When','Where','Who'],ans:1},
+  {q:'Which word means "not difficult"?',opts:['hard','simple','easy','heavy'],ans:2},
+  {q:'"Tom and I ___ friends."',opts:['is','am','are','was'],ans:2}
+],
+math: [
+  {q:'25 + 38 = ?',opts:['53','63','73','62'],ans:1},
+  {q:'一打等於多少個？',opts:['10','12','20','24'],ans:1},
+  {q:'100 - 47 = ?',opts:['53','57','63','47'],ans:0},
+  {q:'6 × 7 = ?',opts:['36','42','48','49'],ans:1},
+  {q:'1/2 + 1/4 = ?',opts:['1/6','2/6','3/4','2/4'],ans:2},
+  {q:'正方形有幾條邊？',opts:['3','4','5','6'],ans:1},
+  {q:'56 ÷ 8 = ?',opts:['6','7','8','9'],ans:1},
+  {q:'三角形的角度總和是多少度？',opts:['90°','180°','270°','360°'],ans:1},
+  {q:'3² = ?',opts:['6','8','9','12'],ans:2},
+  {q:'15 × 4 = ?',opts:['45','50','55','60'],ans:3},
+  {q:'一公里等於多少米？',opts:['100','500','1000','10000'],ans:2},
+  {q:'下列哪個是質數？',opts:['4','6','7','9'],ans:2},
+  {q:'長方形的面積公式是？',opts:['長×寬','長+寬','長÷寬','(長+寬)×2'],ans:0},
+  {q:'999 + 1 = ?',opts:['9991','1000','999','10000'],ans:1},
+  {q:'2/3 的分母是？',opts:['2','3','5','6'],ans:1},
+  {q:'一小時有多少分鐘？',opts:['30','45','60','100'],ans:2},
+  {q:'圓形有幾條對稱軸？',opts:['1','2','4','無限多'],ans:3},
+  {q:'48 ÷ 6 = ?',opts:['6','7','8','9'],ans:2},
+  {q:'1, 1, 2, 3, 5, 8, 下一個數是？',opts:['10','11','12','13'],ans:3},
+  {q:'平行四邊形有幾組平行線？',opts:['0','1','2','4'],ans:2},
+  {q:'72 ÷ 9 = ?',opts:['6','7','8','9'],ans:2},
+  {q:'0.5 等於幾分之幾？',opts:['1/3','1/2','1/4','1/5'],ans:1},
+  {q:'100 × 0 = ?',opts:['100','0','1','1000'],ans:1},
+  {q:'一個正方體有幾個面？',opts:['4','5','6','8'],ans:2},
+  {q:'35 + 27 = ?',opts:['52','62','72','57'],ans:1},
+  {q:'最小的兩位數是？',opts:['0','1','10','11'],ans:2},
+  {q:'8 × 9 = ?',opts:['63','72','81','64'],ans:1},
+  {q:'1公斤等於多少克？',opts:['10','100','1000','10000'],ans:2},
+  {q:'下列哪個數能被3整除？',opts:['10','11','12','13'],ans:2},
+  {q:'五邊形有幾個角？',opts:['3','4','5','6'],ans:2},
+  {q:'144 ÷ 12 = ?',opts:['10','11','12','13'],ans:2},
+  {q:'2 + 3 × 4 = ?（先乘除後加減）',opts:['20','14','24','11'],ans:1},
+  {q:'一天有多少小時？',opts:['12','20','24','36'],ans:2},
+  {q:'3/4 - 1/4 = ?',opts:['2/4','1/2','1/4','3/4'],ans:0},
+  {q:'長方體有幾條棱？',opts:['8','10','12','14'],ans:2},
+  {q:'250 + 750 = ?',opts:['900','1000','1100','950'],ans:1},
+  {q:'下列哪個是偶數？',opts:['3','7','14','15'],ans:2},
+  {q:'圓的周長公式用什麼字母代表圓周率？',opts:['α','β','π','θ'],ans:2},
+  {q:'50% 等於多少？',opts:['0.05','0.5','5','50'],ans:1},
+  {q:'一年有幾個星期？',opts:['48','50','52','54'],ans:2},
+  {q:'7 × 7 = ?',opts:['42','47','49','56'],ans:2},
+  {q:'1000 - 375 = ?',opts:['625','635','725','525'],ans:0},
+  {q:'等腰三角形有幾條邊相等？',opts:['0','1','2','3'],ans:2},
+  {q:'2的10次方等於？',opts:['100','512','1024','2048'],ans:2},
+  {q:'下列哪個分數最大？',opts:['1/2','1/3','1/4','1/5'],ans:0},
+  {q:'一個世紀等於多少年？',opts:['10','50','100','1000'],ans:2},
+  {q:'36的平方根是？',opts:['4','5','6','7'],ans:2},
+  {q:'45 × 2 = ?',opts:['80','85','90','95'],ans:2},
+  {q:'直角等於多少度？',opts:['45°','60°','90°','180°'],ans:2},
+  {q:'3/5 等於百分之幾？',opts:['30%','50%','60%','75%'],ans:2}
+],
+gs: [
+  {q:'地球上最大的海洋是？',opts:['大西洋','印度洋','太平洋','北冰洋'],ans:2},
+  {q:'植物需要什麼來進行光合作用？',opts:['月光','陽光','星光','燈光'],ans:1},
+  {q:'人體最大的器官是什麼？',opts:['心臟','肝臟','皮膚','大腦'],ans:2},
+  {q:'水的化學式是？',opts:['CO2','O2','H2O','NaCl'],ans:2},
+  {q:'地球繞太陽一圈需要多長時間？',opts:['一天','一個月','一年','十年'],ans:2},
+  {q:'以下哪種是哺乳動物？',opts:['鯊魚','青蛙','海豚','蜥蜴'],ans:2},
+  {q:'彩虹有幾種顏色？',opts:['5','6','7','8'],ans:2},
+  {q:'香港的區花是什麼？',opts:['玫瑰','洋紫荊','蓮花','櫻花'],ans:1},
+  {q:'血液是什麼顏色的？',opts:['藍色','紫色','紅色','白色'],ans:2},
+  {q:'恐龍是在哪個時代滅絕的？',opts:['石器時代','冰河時代','白堊紀末期','近代'],ans:2},
+  {q:'以下哪個不是可再生能源？',opts:['太陽能','風能','煤炭','水力'],ans:2},
+  {q:'月球繞地球一圈大約需要多久？',opts:['一天','一星期','約一個月','一年'],ans:2},
+  {q:'以下哪個是良好的衛生習慣？',opts:['不洗手','勤洗手','共用毛巾','不刷牙'],ans:1},
+  {q:'蝴蝶的一生經歷幾個階段？',opts:['2個','3個','4個','5個'],ans:2},
+  {q:'空氣中含量最多的氣體是？',opts:['氧氣','二氧化碳','氮氣','水蒸氣'],ans:2},
+  {q:'以下哪個是中國的四大發明之一？',opts:['電燈','指南針','電話','汽車'],ans:1},
+  {q:'感冒時應該怎樣做？',opts:['繼續上學','多休息多喝水','吃冰淇淋','劇烈運動'],ans:1},
+  {q:'地球有幾個大洲？',opts:['5','6','7','8'],ans:2},
+  {q:'以下哪種是食草動物？',opts:['獅子','老虎','兔子','鱷魚'],ans:2},
+  {q:'聲音是通過什麼傳播的？',opts:['真空','光線','振動','磁力'],ans:2},
+  {q:'太陽系有幾大行星？',opts:['7','8','9','10'],ans:1},
+  {q:'以下哪個器官負責泵血？',opts:['肺','肝','心臟','胃'],ans:2},
+  {q:'地球自轉一圈需要多長時間？',opts:['1小時','12小時','24小時','一年'],ans:2},
+  {q:'以下哪種動物是冷血動物？',opts:['貓','狗','蛇','兔子'],ans:2},
+  {q:'植物的哪個部分負責吸收水分？',opts:['花','葉','莖','根'],ans:3},
+  {q:'以下哪個是天然災害？',opts:['交通意外','地震','火災','食物中毒'],ans:1},
+  {q:'人體有多少塊骨頭（大約）？',opts:['106','206','306','406'],ans:1},
+  {q:'以下哪種物質是液體？',opts:['冰','水蒸氣','水','鐵'],ans:2},
+  {q:'地球表面大部分被什麼覆蓋？',opts:['森林','沙漠','海洋','草原'],ans:2},
+  {q:'以下哪個是健康飲食的建議？',opts:['多吃糖果','多喝汽水','多吃蔬菜水果','少喝水'],ans:2},
+  {q:'最近的恆星是哪一顆？',opts:['北極星','太陽','月亮','金星'],ans:1},
+  {q:'以下哪種是昆蟲？',opts:['蜘蛛','蜈蚣','螞蟻','蝸牛'],ans:2},
+  {q:'磁鐵的同極會怎樣？',opts:['互相吸引','互相排斥','沒有反應','黏在一起'],ans:1},
+  {q:'以下哪個是保護環境的行為？',opts:['亂丟垃圾','回收再用','浪費食水','砍伐樹木'],ans:1},
+  {q:'人需要呼吸什麼氣體？',opts:['二氧化碳','氮氣','氧氣','氫氣'],ans:2},
+  {q:'以下哪個國家在亞洲？',opts:['法國','巴西','日本','澳洲'],ans:2},
+  {q:'電的基本單位是什麼？',opts:['公斤','安培','米','升'],ans:1},
+  {q:'以下哪種食物含豐富蛋白質？',opts:['白飯','蔬菜','雞蛋','糖果'],ans:2},
+  {q:'溫度計量度的是什麼？',opts:['長度','重量','溫度','速度'],ans:2},
+  {q:'以下哪個現象是因為地球自轉？',opts:['四季變化','白天和黑夜','潮汐','月蝕'],ans:1},
+  {q:'人體最硬的部分是什麼？',opts:['骨頭','指甲','牙齒琺瑯質','頭髮'],ans:2},
+  {q:'以下哪個不屬於三態？',opts:['固態','液態','氣態','光態'],ans:3},
+  {q:'世界上最高的山峰是？',opts:['富士山','珠穆朗瑪峰','阿爾卑斯山','喜馬拉雅山'],ans:1},
+  {q:'以下哪種能源對環境最友善？',opts:['石油','天然氣','太陽能','煤炭'],ans:2},
+  {q:'牙齒的主要功能是什麼？',opts:['說話','咀嚼食物','裝飾','呼吸'],ans:1},
+  {q:'水加熱到100°C會怎樣？',opts:['結冰','蒸發沸騰','變色','沒有變化'],ans:1},
+  {q:'以下哪個是香港的法定假期？',opts:['聖誕節','感恩節','萬聖節','情人節'],ans:0},
+  {q:'光的傳播速度是多少？',opts:['聲速','每秒30萬公里','每秒1公里','不會傳播'],ans:1},
+  {q:'以下哪種行為有助預防近視？',opts:['長時間看手機','多做戶外活動','在暗處看書','躺著看電視'],ans:1},
+  {q:'下雨前天空通常會怎樣？',opts:['變藍','出彩虹','烏雲密佈','非常晴朗'],ans:2}
+]
+};
+
+/* ===== AUDIO ===== */
+var audioCtx;
+function getAudioCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+function playTone(f,d,t){try{var c=getAudioCtx(),o=c.createOscillator(),g=c.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.15,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d);}catch(e){}}
+function playCorrect(){playTone(523,0.12);setTimeout(function(){playTone(659,0.12)},100);setTimeout(function(){playTone(784,0.2)},200);}
+function playWrong(){playTone(200,0.3,'sawtooth');}
+function playFeed(){playTone(440,0.1);setTimeout(function(){playTone(554,0.1)},80);setTimeout(function(){playTone(659,0.15)},160);}
+function playEvolve(){[523,587,659,784,880,1047].forEach(function(n,i){setTimeout(function(){playTone(n,0.2)},i*120)});}
+
+/* ===== NAV ===== */
+function switchPage(name){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active')});
+  document.getElementById('page'+name).classList.add('active');
+  document.getElementById('nav'+name).classList.add('active');
+  if(name==='Home')updateHomePage();
+  if(name==='Feed')updateFeedPage();
+  if(name==='Dex')renderDex();
+  if(name==='Quiz'){document.getElementById('quizSelect').style.display='block';document.getElementById('quizArea').style.display='none';updateQuizSelect();}
+}
+
+/* ===== QUIZ ===== */
+function shuffleArray(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp;}return a;}
+function updateQuizSelect(){
+  document.getElementById('chineseCorrect').textContent='答對: '+state.correctCounts.chinese;
+  document.getElementById('englishCorrect').textContent='答對: '+state.correctCounts.english;
+  document.getElementById('mathCorrect').textContent='答對: '+state.correctCounts.math;
+  document.getElementById('gsCorrect').textContent='答對: '+state.correctCounts.gs;
+  var total=state.correctCounts.chinese+state.correctCounts.english+state.correctCounts.math+state.correctCounts.gs;
+  document.getElementById('totalCorrectBadge').textContent=total;
+}
+function startQuiz(subject){
+  var names={chinese:'中文科',english:'英文科',math:'數學科',gs:'常識科'};
+  var colors={chinese:'var(--chinese-color)',english:'var(--english-color)',math:'var(--math-color)',gs:'var(--gs-color)'};
+  var bgs={chinese:'rgba(255,107,107,0.15)',english:'rgba(116,185,255,0.15)',math:'rgba(255,214,102,0.15)',gs:'rgba(85,239,196,0.15)'};
+  var questions=shuffleArray(QUESTIONS[subject]).slice(0,10);
+  state.quizState={subject:subject,questions:questions,current:0,correct:0,streak:0,answered:false};
+  document.getElementById('quizSelect').style.display='none';
+  var area=document.getElementById('quizArea');
+  area.style.display='block';
+  area.innerHTML='<button class="back-btn" onclick="endQuiz()"><i class="fas fa-arrow-left"></i> 返回選擇</button><div class="quiz-header"><span class="quiz-subject-tag" style="background:'+bgs[subject]+';color:'+colors[subject]+'">'+names[subject]+'</span><span class="quiz-progress" id="qProgress">1 / '+questions.length+'</span><span class="quiz-streak" id="qStreak">🔥 0</span></div><div id="questionContainer"></div><div id="nextBtnArea" style="text-align:center;margin-top:16px;display:none"><button class="btn btn-primary" onclick="nextQuestion()">下一題 <i class="fas fa-arrow-right"></i></button></div>';
+  showQuestion();
+}
+function showQuestion(){
+  var qs=state.quizState;
+  if(!qs||qs.current>=qs.questions.length){showQuizResult();return;}
+  qs.answered=false;
+  var q=qs.questions[qs.current];
+  var letters=['A','B','C','D'];
+  var html='<div class="question-card" style="animation:fadeUp 0.3s ease"><div class="question-num">第 '+(qs.current+1)+' 題</div><div class="question-text">'+q.q+'</div><div class="options-grid">';
+  for(var i=0;i<q.opts.length;i++){
+    html+='<button class="option-btn" onclick="answerQuestion('+i+')" id="opt'+i+'"><span class="opt-letter">'+letters[i]+'</span><span>'+q.opts[i]+'</span></button>';
+  }
+  html+='</div></div>';
+  document.getElementById('questionContainer').innerHTML=html;
+  document.getElementById('qProgress').textContent=(qs.current+1)+' / '+qs.questions.length;
+  document.getElementById('nextBtnArea').style.display='none';
+}
+function answerQuestion(idx){
+  var qs=state.quizState;
+  if(!qs||qs.answered)return;
+  qs.answered=true;
+  var q=qs.questions[qs.current];
+  var isCorrect=idx===q.ans;
+  for(var i=0;i<q.opts.length;i++){
+    var btn=document.getElementById('opt'+i);
+    if(i===q.ans)btn.classList.add('correct');
+    else if(i===idx&&!isCorrect)btn.classList.add('wrong');
+    else btn.classList.add('disabled');
+  }
+  if(isCorrect){
+    qs.correct++;qs.streak++;
+    state.correctCounts[qs.subject]++;
+    state.pendingFeedReward[qs.subject]++;
+    if(state.pendingFeedReward[qs.subject]>=FEED_PER_CORRECT){
+      state.pendingFeedReward[qs.subject]-=FEED_PER_CORRECT;
+      state.feedInventory[qs.subject]++;
+      showToast('🎉 獲得 1 個飼料！','success');
+    }
+    playCorrect();
+    document.getElementById('qStreak').textContent='🔥 '+qs.streak;
+  } else {
+    qs.streak=0;playWrong();
+    document.getElementById('qStreak').textContent='🔥 0';
+  }
+  document.getElementById('nextBtnArea').style.display='block';
+}
+function nextQuestion(){
+  var qs=state.quizState;if(!qs)return;
+  qs.current++;
+  if(qs.current>=qs.questions.length)showQuizResult();
+  else showQuestion();
+}
+function showQuizResult(){
+  var qs=state.quizState;if(!qs)return;
+  var names={chinese:'中文科',english:'英文科',math:'數學科',gs:'常識科'};
+  var feedEmojis={chinese:'🍎',english:'🫐',math:'🍊',gs:'🥝'};
+  var earned=Math.floor(qs.correct/FEED_PER_CORRECT);
+  var pct=Math.round(qs.correct/qs.questions.length*100);
+  var emoji='😢',msg='繼續加油！';
+  if(pct>=90){emoji='🏆';msg='太厲害了！完美表現！';}
+  else if(pct>=70){emoji='🌟';msg='表現很好，繼續保持！';}
+  else if(pct>=50){emoji='👍';msg='不錯，還可以更好！';}
+  else{emoji='💪';msg='別灰心，多練習就會進步！';}
+  var popup=document.createElement('div');
+  popup.className='result-popup';
+  popup.innerHTML='<div class="result-card"><div class="result-emoji">'+emoji+'</div><div class="result-title">'+names[qs.subject]+'結果</div><div class="result-text">答對 <strong>'+qs.correct+'</strong> / '+qs.questions.length+' 題<br>正確率：<strong>'+pct+'%</strong><br><br>'+msg+(earned>0?'<br><br>'+feedEmojis[qs.subject]+' 已獲得 <strong>'+earned+'</strong> 個飼料！':'')+'</div><button class="btn btn-primary btn-full" onclick="this.closest(\'.result-popup\').remove();endQuiz()">返回 <i class="fas fa-check"></i></button></div>';
+  document.body.appendChild(popup);
+}
+function endQuiz(){
+  state.quizState=null;
+  document.getElementById('quizSelect').style.display='block';
+  document.getElementById('quizArea').style.display='none';
+  updateQuizSelect();
+}
+
+/* ===== FEED ===== */
+function updateFeedPage(){
+  document.getElementById('feedChinese').textContent=state.feedInventory.chinese;
+  document.getElementById('feedEnglish').textContent=state.feedInventory.english;
+  document.getElementById('feedMath').textContent=state.feedInventory.math;
+  document.getElementById('feedGS').textContent=state.feedInventory.gs;
+  document.getElementById('feedBtnChinese').disabled=state.feedInventory.chinese<=0;
+  document.getElementById('feedBtnEnglish').disabled=state.feedInventory.english<=0;
+  document.getElementById('feedBtnMath').disabled=state.feedInventory.math<=0;
+  document.getElementById('feedBtnGS').disabled=state.feedInventory.gs<=0;
+  document.getElementById('fedChinese').textContent=state.fedCounts.chinese;
+  document.getElementById('fedEnglish').textContent=state.fedCounts.english;
+  document.getElementById('fedMath').textContent=state.fedCounts.math;
+  document.getElementById('fedGS').textContent=state.fedCounts.gs;
+  var info=getCurrentPetInfo();
+  document.getElementById('feedPetEmoji').textContent=info.emoji;
+  document.getElementById('feedPetName').textContent=info.name;
+  updateEvoHint();
+}
+function feedPet(type){
+  if(state.feedInventory[type]<=0)return;
+  state.feedInventory[type]--;
+  state.fedCounts[type]++;
+  state.totalFed++;
+  playFeed();
+  showFeedAnimation(type);
+  checkEvolution();
+  updateFeedPage();
+  updateHomePage();
+}
+function showFeedAnimation(type){
+  var emojis={chinese:'🍎',english:'🫐',math:'🍊',gs:'🥝'};
+  var div=document.createElement('div');
+  div.className='feed-animation';
+  div.innerHTML='<span class="feed-anim-emoji">'+emojis[type]+'</span>';
+  document.body.appendChild(div);
+  setTimeout(function(){div.remove()},800);
+}
+
+function checkEvolution(){
+  var oldStage=state.evoStage;
+  var newStage=0;
+  for(var i=EVO_THRESHOLDS.length-1;i>=0;i--){
+    if(state.totalFed>=EVO_THRESHOLDS[i]){newStage=i;break;}
+  }
+  if(newStage>oldStage){
+    state.evoStage=newStage;
+    if(newStage===4){
+      var petId=determineFinalPet();
+      state.currentPetId=petId;
+      state.discoveredPets.add(petId);
+      state.evoCycles++;
+      var pet=PETS.find(function(p){return p.id===petId});
+      showFinalEvolutionAnimation(pet);
+    } else {
+      showStageEvolutionAnimation(newStage);
+    }
+  }
+}
+
+function getFeedRatios(){
+  var total=state.totalFed||1;
+  return {chinese:state.fedCounts.chinese/total,english:state.fedCounts.english/total,math:state.fedCounts.math/total,gs:state.fedCounts.gs/total};
+}
+
+function determineFinalPet(){
+  var r=getFeedRatios();
+  // Check legendary first
+  for(var i=PETS.length-1;i>=0;i--){
+    if(PETS[i].group==='legend'&&PETS[i].check(r,state))return PETS[i].id;
+  }
+  for(var j=0;j<PETS.length;j++){
+    if(PETS[j].group==='tri'&&PETS[j].check(r,state))return PETS[j].id;
+  }
+  for(var k=0;k<PETS.length;k++){
+    if(PETS[k].group==='dual'&&PETS[k].check(r,state))return PETS[k].id;
+  }
+  for(var m=0;m<PETS.length;m++){
+    if(PETS[m].group==='pure'&&PETS[m].check(r,state))return PETS[m].id;
+  }
+  return 15;
+}
+
+function resetToEgg(){
+  state.fedCounts={chinese:0,english:0,math:0,gs:0};
+  state.totalFed=0;
+  state.evoStage=0;
+  state.currentPetId=null;
+  // Keep: correctCounts, feedInventory, discoveredPets, evoCycles, pendingFeedReward
+  updateHomePage();
+  updateFeedPage();
+}
+
+function showFinalEvolutionAnimation(pet){
+  var div=document.createElement('div');
+  div.className='evo-animation';
+  var particles='';
+  for(var i=0;i<12;i++){
+    var em=['✨','⭐','🌟','💫'][Math.floor(Math.random()*4)];
+    particles+='<span class="evo-particle" style="left:'+((10+Math.random()*80))+'%;top:'+((10+Math.random()*80))+'%;animation-delay:'+(Math.random()*1.5)+'s">'+em+'</span>';
+  }
+  div.innerHTML='<div class="evo-particles">'+particles+'</div><div class="evo-pet">'+pet.emoji+'</div><div class="evo-label">最終進化！</div><div class="evo-sublabel" style="margin-bottom:6px">'+pet.name+' 誕生了！</div><div style="font-size:13px;color:var(--accent-green);margin-bottom:4px">✅ 已記錄到圖鑑</div><div style="font-size:12px;color:var(--text-secondary)">寵物將回到蛋狀態，繼續收集新寵物吧！</div><button class="btn btn-primary" style="margin-top:24px" onclick="this.closest(\'.evo-animation\').remove();resetToEgg();">太棒了！開始新旅程 🥚</button>';
+  document.body.appendChild(div);
+  playEvolve();
+}
+
+function showStageEvolutionAnimation(stg){
+  var div=document.createElement('div');
+  div.className='evo-animation';
+  var particles='';
+  for(var i=0;i<12;i++){
+    var em=['✨','⭐','🌟','💫'][Math.floor(Math.random()*4)];
+    particles+='<span class="evo-particle" style="left:'+((10+Math.random()*80))+'%;top:'+((10+Math.random()*80))+'%;animation-delay:'+(Math.random()*1.5)+'s">'+em+'</span>';
+  }
+  div.innerHTML='<div class="evo-particles">'+particles+'</div><div class="evo-pet">'+STAGE_EMOJIS[stg]+'</div><div class="evo-label">進化了！</div><div class="evo-sublabel">寵物成長為「'+STAGE_NAMES[stg]+'」！</div><button class="btn btn-primary" style="margin-top:30px" onclick="this.closest(\'.evo-animation\').remove()">繼續加油！ 🎉</button>';
+  document.body.appendChild(div);
+  playEvolve();
+}
+
+function getCurrentPetInfo(){
+  if(state.evoStage===4&&state.currentPetId){
+    var pet=PETS.find(function(p){return p.id===state.currentPetId});
+    return {emoji:pet.emoji,name:pet.name,stage:'最終型態'};
+  }
+  return {
+    emoji:STAGE_EMOJIS[state.evoStage],
+    name:['神秘蛋','小毛球','淘氣獸','靈獸'][state.evoStage]||'???',
+    stage:STAGE_NAMES[state.evoStage]
+  };
+}
+
+function updateEvoHint(){
+  var area=document.getElementById('evoHintArea');
+  var text=document.getElementById('evoHintText');
+  if(state.totalFed<5){area.style.display='none';return;}
+  area.style.display='block';
+  var r=getFeedRatios();
+  var entries=[['chinese',r.chinese],['english',r.english],['math',r.math],['gs',r.gs]];
+  entries.sort(function(a,b){return b[1]-a[1]});
+  var names={chinese:'中文',english:'英文',math:'數學',gs:'常識'};
+  var pct=Math.round(entries[0][1]*100);
+  if(state.evoStage>=4){text.textContent='寵物已達最終進化！即將回到蛋狀態。';return;}
+  var hint='目前主要飼料：'+names[entries[0][0]]+'（'+pct+'%）\n';
+  if(pct>=55)hint+='🎯 正朝純種方向進化！';
+  else if(entries[0][1]>=0.30&&entries[1][1]>=0.30)hint+='🎯 正朝雙屬方向進化！';
+  else if(entries[0][1]>=0.22&&entries[1][1]>=0.22&&entries[2][1]>=0.22)hint+='🎯 正朝三屬方向進化！';
+  else hint+='🎯 正朝均衡方向進化！';
+  text.textContent=hint;
+}
+
+/* ===== HOME ===== */
+function updateHomePage(){
+  var info=getCurrentPetInfo();
+  document.getElementById('petEmoji').textContent=info.emoji;
+  document.getElementById('petName').textContent=info.name;
+  document.getElementById('petLevel').textContent='階段：'+info.stage;
+  document.getElementById('evoCycleBadge').innerHTML='🔄 進化次數：'+state.evoCycles+' · 圖鑑：'+state.discoveredPets.size+'/20';
+
+  var currentThresh=EVO_THRESHOLDS[state.evoStage];
+  var nextThresh=state.evoStage<4?EVO_THRESHOLDS[state.evoStage+1]:EVO_THRESHOLDS[4];
+  var progress=state.evoStage>=4?100:Math.min(100,Math.round((state.totalFed-currentThresh)/(nextThresh-currentThresh)*100));
+  document.getElementById('evoBar').style.width=progress+'%';
+  document.getElementById('evoPercent').textContent=progress+'%';
+
+  if(state.evoStage>=4){
+    document.getElementById('evoText').textContent='🎉 已達最終進化！';
+  } else {
+    document.getElementById('evoText').textContent='再餵食 '+(nextThresh-state.totalFed)+' 次即可進化！';
+  }
+
+  for(var i=0;i<=4;i++){
+    var el=document.getElementById('evoS'+i);
+    if(i<=state.evoStage)el.classList.add('reached');else el.classList.remove('reached');
+    if(i===state.evoStage)el.classList.add('current');else el.classList.remove('current');
+  }
+
+  var maxFed=Math.max(1,state.fedCounts.chinese,state.fedCounts.english,state.fedCounts.math,state.fedCounts.gs);
+  var pairs=[['Chinese','chinese'],['English','english'],['Math','math'],['GS','gs']];
+  pairs.forEach(function(p){
+    var pct2=Math.round(state.fedCounts[p[1]]/maxFed*100);
+    document.getElementById('stat'+p[0]).style.width=pct2+'%';
+    document.getElementById('stat'+p[0]+'Num').textContent=state.fedCounts[p[1]];
+  });
+}
+
+/* ===== DEX ===== */
+var currentDexFilter='all';
+function filterDex(filter){
+  currentDexFilter=filter;
+  document.querySelectorAll('.dex-tab').forEach(function(t){t.classList.remove('active')});
+  document.querySelector('.dex-tab[onclick="filterDex(\''+filter+'\')"]').classList.add('active');
+  renderDex();
+}
+function renderDex(){
+  var grid=document.getElementById('dexGrid');
+  var filtered=currentDexFilter==='all'?PETS:PETS.filter(function(p){return p.group===currentDexFilter});
+  document.getElementById('dexCount').innerHTML=state.discoveredPets.size+'<span style="font-size:18px;color:var(--text-muted)"> / 20</span>';
+  var typeClasses={pure:'type-pure',dual:'type-dual',tri:'type-tri',legend:'type-legend'};
+  grid.innerHTML=filtered.map(function(pet,i){
+    var discovered=state.discoveredPets.has(pet.id);
+    return '<div class="dex-card '+(discovered?'discovered':'undiscovered')+'" onclick="showPetDetail('+pet.id+')" style="animation:slideIn '+(0.1+i*0.05)+'s ease both"><span class="dex-emoji">'+pet.emoji+'</span><div class="dex-name">'+(discovered?pet.name:'???')+'</div><div class="dex-num">No.'+String(pet.id).padStart(2,'0')+'</div><span class="dex-type '+typeClasses[pet.group]+'">'+pet.groupLabel+'</span></div>';
+  }).join('');
+}
+function showPetDetail(id){
+  var pet=PETS.find(function(p){return p.id===id});
+  if(!pet)return;
+  var discovered=state.discoveredPets.has(id);
+  var overlay=document.createElement('div');
+  overlay.className='modal-overlay';
+  overlay.onclick=function(e){if(e.target===overlay)overlay.remove()};
+  overlay.innerHTML='<div class="modal-card"><span class="modal-pet-emoji"'+((!discovered)?' style="filter:brightness(0) opacity(0.2)"':'')+'>'+pet.emoji+'</span><div class="modal-pet-name">'+(discovered?pet.name:'???')+'</div><div class="modal-pet-type">No.'+String(pet.id).padStart(2,'0')+' · '+pet.groupLabel+'</div><div class="modal-desc">'+(discovered?pet.desc:'尚未發現這隻寵物，繼續探索吧！')+'</div><div class="modal-req"><h4>🔑 進化條件</h4><div style="text-align:center;font-size:13px;color:var(--text-secondary)">'+pet.hint+'</div></div><button class="modal-close" onclick="this.closest(\'.modal-overlay\').remove()">關閉</button></div>';
+  document.body.appendChild(overlay);
+}
+
+/* ===== TOAST ===== */
+function showToast(msg,type){
+  var existing=document.querySelector('.toast');
+  if(existing)existing.remove();
+  var toast=document.createElement('div');
+  toast.className='toast '+(type||'');
+  toast.textContent=msg;
+  document.body.appendChild(toast);
+  setTimeout(function(){toast.remove()},2500);
+}
+
+/* ===== RESET ===== */
+function showResetConfirm(){
+  var overlay=document.createElement('div');
+  overlay.className='confirm-overlay';
+  overlay.innerHTML='<div class="confirm-card"><p>⚠️ 確定要重新開始嗎？<br>本輪進度將會清除，但已發現的圖鑑和飼料庫存會保留。</p><div class="confirm-actions"><button class="btn btn-secondary" onclick="this.closest(\'.confirm-overlay\').remove()">取消</button><button class="btn btn-primary" onclick="doReset();this.closest(\'.confirm-overlay\').remove()">確定重置</button></div></div>';
+  document.body.appendChild(overlay);
+}
+function doReset(){
+  state.fedCounts={chinese:0,english:0,math:0,gs:0};
+  state.totalFed=0;
+  state.evoStage=0;
+  state.currentPetId=null;
+  updateHomePage();
+  updateFeedPage();
+  showToast('本輪已重置！圖鑑和飼料已保留 📖','success');
+}
+
+/* ===== INIT ===== */
+updateHomePage();
+renderDex();
+</script>
+</body>
+</html>
